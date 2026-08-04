@@ -47,7 +47,10 @@ int get_sni(
     log_android(ANDROID_LOG_DEBUG, "TLS client hello version %d.%d",
                 major_version, minor_version);
 
-    uint8_t index = 6 + // header above
+    // A ClientHello is routinely longer than 255 bytes, so an 8 bit cursor
+    // wraps while skipping the cipher suites and parsing resumes at a wrong
+    // offset, yielding a missed or bogus server name.
+    uint32_t index = 6 + // header above
                     3 + // client hello length
                     2 + // client hello protocol version
                     32; // random value
