@@ -131,7 +131,9 @@ int get_sni(
             log_android(ANDROID_LOG_DEBUG, "TLS sni_len=%d", sni_len);
 
 
-            if (eindex + sni_len >= edatalen) {
+            // The server name list ends at eindex + sni_len, so a list that
+            // ends exactly at the end of the extensions block is still valid.
+            if (eindex + sni_len > edatalen) {
                 log_android(ANDROID_LOG_WARN, "TLS sni_len(2) len=%d %d/%d",
                             sni_len, eindex + sni_len, edatalen);
                 return 0;
@@ -154,7 +156,7 @@ int get_sni(
             uint16_t name_len = ((uint16_t) edata[eindex] << 8) | edata[eindex + 1];
             eindex += 2;
 
-            if (eindex + name_len >= edatalen) {
+            if (eindex + name_len > edatalen) {
                 log_android(ANDROID_LOG_WARN, "TLS name_len(2) len=%d %d/%d",
                             name_len, eindex + name_len, edatalen);
                 return 0;
