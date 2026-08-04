@@ -76,6 +76,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class AdapterRule extends RecyclerView.Adapter<AdapterRule.ViewHolder> implements Filterable {
     private static final String TAG = "NetGuard.Adapter";
@@ -980,7 +981,7 @@ public class AdapterRule extends RecyclerView.Adapter<AdapterRule.ViewHolder> im
                 if (query == null)
                     listResult.addAll(listAll);
                 else {
-                    query = query.toString().toLowerCase().trim();
+                    query = query.toString().toLowerCase(Locale.ROOT).trim();
                     int uid;
                     try {
                         uid = Integer.parseInt(query.toString());
@@ -989,8 +990,8 @@ public class AdapterRule extends RecyclerView.Adapter<AdapterRule.ViewHolder> im
                     }
                     for (Rule rule : listAll)
                         if (rule.uid == uid ||
-                                rule.packageName.toLowerCase().contains(query) ||
-                                (rule.name != null && rule.name.toLowerCase().contains(query)))
+                                rule.packageName.toLowerCase(Locale.ROOT).contains(query) ||
+                                (rule.name != null && rule.name.toLowerCase(Locale.ROOT).contains(query)))
                             listResult.add(rule);
                 }
 
