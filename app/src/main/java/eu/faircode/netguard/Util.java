@@ -338,9 +338,30 @@ public class Util {
         }
     }
 
+    // getPackagesForUid throws a SecurityException for UIDs belonging to another
+    // user or profile (work profile, private space, cloned apps) instead of
+    // returning null, since it requires INTERACT_ACROSS_USERS. Treat those UIDs
+    // as unknown, like any other UID without resolvable packages.
+    // STACK_TRACE=java.lang.SecurityException: getPackagesForUid: UID 1010154 requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS to access user 0.
+    //   at android.os.Parcel.createExceptionOrNull(Parcel.java:3240)
+    //   at android.os.Parcel.createException(Parcel.java:3224)
+    //   at android.os.Parcel.readException(Parcel.java:3200)
+    //   at android.os.Parcel.readException(Parcel.java:3142)
+    //   at android.content.pm.IPackageManager$Stub$Proxy.getPackagesForUid(IPackageManager.java:5176)
+    //   at android.app.ApplicationPackageManager$3.recompute(ApplicationPackageManager.java:1148)
+    //   at android.app.ApplicationPackageManager$3.recompute(ApplicationPackageManager.java:1142)
+    public static String[] getPackagesForUid(PackageManager pm, int uid) {
+        try {
+            return pm.getPackagesForUid(uid);
+        } catch (SecurityException ex) {
+            Log.w(TAG, "getPackagesForUid uid=" + uid + ": " + ex.getMessage());
+            return null;
+        }
+    }
+
     public static boolean isSystem(int uid, Context context) {
         PackageManager pm = context.getPackageManager();
-        String[] pkgs = pm.getPackagesForUid(uid);
+        String[] pkgs = getPackagesForUid(pm, uid);
         if (pkgs != null)
             for (String pkg : pkgs)
                 if (isSystem(pkg, context))
@@ -371,7 +392,7 @@ public class Util {
 
     public static boolean hasInternet(int uid, Context context) {
         PackageManager pm = context.getPackageManager();
-        String[] pkgs = pm.getPackagesForUid(uid);
+        String[] pkgs = getPackagesForUid(pm, uid);
         if (pkgs != null)
             for (String pkg : pkgs)
                 if (hasInternet(pkg, context))
@@ -404,7 +425,7 @@ public class Util {
             listResult.add(context.getString(R.string.title_nobody));
         else {
             PackageManager pm = context.getPackageManager();
-            String[] pkgs = pm.getPackagesForUid(uid);
+            String[] pkgs = getPackagesForUid(pm, uid);
             if (pkgs != null)
                 for (String pkg : pkgs)
                     try {
